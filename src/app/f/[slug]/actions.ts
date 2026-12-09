@@ -3,12 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import pool from '@/lib/db';
 import cloudinary from '@/lib/cloudinary';
-import { z } from 'zod';
 import IntaSend from 'intasend-node';
+import { z } from 'zod';
+import OpenAI from 'openai';
 import { sendSms } from '@/lib/sms';
-import OpenAI from 'openai';
-
-import OpenAI from 'openai';
 
 // Initialize the AI client, prioritizing OpenRouter for free DeepSeek
 let aiClient: OpenAI | null = null;

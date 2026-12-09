@@ -1,3 +1,4 @@
+// @ts-ignore - Africa's Talking does not provide official TypeScript types
 import AfricasTalking from 'africastalking';
 
 const credentials = {
@@ -5,6 +6,7 @@ const credentials = {
   username: process.env.AT_USERNAME || 'sandbox',
 };
 
+// @ts-ignore
 const africasTalking = AfricasTalking(credentials);
 const sms = africasTalking.SMS;
 
@@ -27,7 +29,7 @@ export async function sendSms(to: string, message: string) {
     await sms.send({
       to: [formattedPhone],
       message: message,
-      from: 'MSIBA', // This might fail on sandbox, but works on production
+      from: 'MSIBA',
     });
     console.log(`SMS sent to ${formattedPhone}`);
   } catch (error) {
