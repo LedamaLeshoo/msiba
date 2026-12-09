@@ -6,7 +6,7 @@ import pool from '@/lib/db';
 export async function loginToFuneral(
   slug: string, 
   formData: FormData
-): Promise<{ error?: string; success?: boolean }> { // <-- Added explicit return type
+): Promise<{ error?: string; success?: boolean }> {
   const pin = formData.get('pin') as string;
   
   const { rows } = await pool.query(

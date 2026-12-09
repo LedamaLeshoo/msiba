@@ -5,20 +5,25 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { loginToFuneral } from './auth';
 
+type AuthState = { error?: string; success?: boolean } | null;
+
 export default function LoginForm({ slug }: { slug: string }) {
   const router = useRouter();
   const loginWithSlug = loginToFuneral.bind(null, slug);
 
-  const [state, formAction, isPending] = useActionState(async (prevState: any, formData: FormData) => {
-    const res = await loginWithSlug(formData);
-    if (res?.error) {
-      toast.error(res.error);
-    } else if (res?.success) {
-      toast.success('Access granted!');
-      router.refresh(); // Refresh the page to show the dashboard
-    }
-    return res;
-  }, null);
+  const [state, formAction, isPending] = useActionState<AuthState, FormData>(
+    async (prevState, formData) => {
+      const res = await loginWithSlug(formData);
+      if (res?.error) {
+        toast.error(res.error);
+      } else if (res?.success) {
+        toast.success('Access granted!');
+        router.refresh(); // Refresh the page to show the dashboard
+      }
+      return res;
+    }, 
+    null
+  );
 
   return (
     <form action={formAction} className="space-y-5">
