@@ -312,7 +312,7 @@ export async function createPaymentSession(slug: string, formData: FormData) {
       first_name: name.split(' ')[0] || 'Contributor',
       last_name: name.split(' ').slice(1).join(' ') || 'Family',
       email: email,
-      host: 'http://localhost:3000', // Change this to your Vercel URL when deployed
+      host: 'https://msiba-pink.vercel.app',  
       amount: amount,
       currency: 'KES',
       api_ref: shortRef,
