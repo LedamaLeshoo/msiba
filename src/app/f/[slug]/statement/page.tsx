@@ -1,4 +1,5 @@
 export const instant = false;
+export const dynamic = 'force-dynamic';
 
 import PrintButton from './PrintButton';
 import { notFound } from 'next/navigation';

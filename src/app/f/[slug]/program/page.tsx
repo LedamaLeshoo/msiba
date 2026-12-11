@@ -1,4 +1,5 @@
 export const instant = false;
+export const dynamic = 'force-dynamic';
 
 import { notFound } from 'next/navigation';
 import pool from '@/lib/db';
