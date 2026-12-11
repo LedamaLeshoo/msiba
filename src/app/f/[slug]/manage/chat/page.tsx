@@ -1,3 +1,5 @@
+export const instant = false;
+
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import pool from '@/lib/db';

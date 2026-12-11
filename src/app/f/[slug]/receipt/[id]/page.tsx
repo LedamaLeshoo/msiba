@@ -1,12 +1,11 @@
+export const instant = false;
+
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import Link from 'next/link';
 import pool from '@/lib/db';
 import PrintReceiptButton from './PrintReceiptButton';
 
 async function getReceiptData(slug: string, id: string) {
-  await connection();
-
   const { rows } = await pool.query(
     `select 
        c.id, c.contributor_name, c.amount, c.source, c.created_at, c.is_pledge,

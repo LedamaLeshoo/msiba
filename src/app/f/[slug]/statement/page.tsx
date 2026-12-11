@@ -1,12 +1,11 @@
+export const instant = false;
+
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import Link from 'next/link';
 import pool from '@/lib/db';
 import PrintButton from './PrintButton';
 
 async function getStatementData(slug: string) {
-  await connection();
-
   const { rows: funeralRows } = await pool.query(
     'select id, deceased_name, slug, account_ref, target_amount, created_at from funerals where slug = $1',
     [slug]

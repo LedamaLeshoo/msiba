@@ -1,11 +1,11 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { customAlphabet } from 'nanoid';
+import { cookies } from 'next/headers';
 import pool from '@/lib/db';
 
-// Generates a 4-character code like "7F3A"
 const generateRef = customAlphabet('1234567890ABCDEF', 4);
 const generatePin = customAlphabet('1234567890', 4);
 
@@ -17,17 +17,15 @@ export async function createFuneral(formData: FormData) {
 
   const target = targetStr ? Number(targetStr) : null;
   
-  // Create a URL-friendly slug: e.g. "mwalimu-joseph-otieno-x8f2"
+  // Create a URL-friendly slug
   const randomSuffix = Math.random().toString(36).substring(2, 6);
   const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const slug = `${baseSlug}-${randomSuffix}`;
   
-  // Create the M-Pesa account reference
   const accountRef = `MSIBA-${generateRef()}`;
-
   const managePin = generatePin();
-  
-  // Insert into DB
+
+  // Insert the new funeral into the database
   const { rows } = await pool.query(
     'insert into funerals (deceased_name, slug, account_ref, target_amount, manage_pin) values ($1, $2, $3, $4, $5) returning slug',
     [name.trim(), slug, accountRef, target, managePin]
@@ -35,7 +33,18 @@ export async function createFuneral(formData: FormData) {
 
   const newSlug = rows[0].slug;
 
-  // Refresh the homepage data and redirect to the new dashboard
+  // AUTO-LOGIN: Set the authentication cookie
+  const cookieStore = await cookies();
+  cookieStore.set(`msiba_${newSlug}`, 'authenticated', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 60 * 60 * 24 * 7, // 1 week
+    path: '/',
+  });
+
+  // Refresh the homepage to show the new ledger in the list (if you had one)
   revalidatePath('/');
+  
+  // Redirect straight to the dashboard
   redirect(`/f/${newSlug}/manage`);
 }

@@ -1,20 +1,34 @@
 import Link from 'next/link';
 import { createFuneral } from './actions';
 import { redirect } from 'next/navigation';
-
-export const instant = false;
+import pool from '@/lib/db';
 
 export default function Home() {
   
-  // Server action to handle joining a funeral by code
   async function joinFuneral(formData: FormData) {
     'use server';
     const code = formData.get('code') as string;
     if (!code) return;
     
-    // Clean up the code (remove spaces, lowercase)
-    const cleanCode = code.trim().toLowerCase().replace(/\s+/g, '-');
-    redirect(`/f/${cleanCode}/manage`);
+    const cleanCode = code.trim();
+    const searchCode = cleanCode.toLowerCase().replace(/\s+/g, '-');
+
+    // 1. Try to find by exact slug first
+    let { rows } = await pool.query('select slug from funerals where slug = $1', [searchCode]);
+    
+    // 2. If not found, try to find by name (case insensitive, partial match)
+    if (!rows[0]) {
+      const result = await pool.query('select slug from funerals where deceased_name ilike $1 limit 1', [`%${cleanCode}%`]);
+      rows = result.rows;
+    }
+
+    // 3. Redirect based on what we found
+    if (rows[0]) {
+      redirect(`/f/${rows[0].slug}/manage`);
+    } else {
+      // Fallback if still not found, let the target page handle the 404
+      redirect(`/f/${searchCode}/manage`);
+    }
   }
 
   return (
@@ -30,13 +44,13 @@ export default function Home() {
         {/* Join Existing Ledger */}
         <div className="bg-[#151921] border border-neutral-800 rounded-2xl p-6 shadow-2xl mb-6">
           <h2 className="text-lg font-semibold mb-1">Access Family Hub</h2>
-          <p className="text-xs text-neutral-500 mb-4">Enter the unique code shared by your committee chair.</p>
+          <p className="text-xs text-neutral-500 mb-4">Enter the unique code or the name of the deceased.</p>
           
           <form action={joinFuneral} className="flex flex-col gap-3">
             <input 
               type="text" 
               name="code" 
-              placeholder="e.g. otieno-2026" 
+              placeholder="e.g. otieno-2026 or Mwalimu Otieno" 
               required 
               className="w-full rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-sm focus:border-white focus:outline-none transition-colors"
             />
