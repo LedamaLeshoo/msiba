@@ -26,7 +26,6 @@ export default function Home() {
     if (rows[0]) {
       redirect(`/f/${rows[0].slug}/manage`);
     } else {
-      // Fallback if still not found, let the target page handle the 404
       redirect(`/f/${searchCode}/manage`);
     }
   }
@@ -94,6 +93,22 @@ export default function Home() {
                 className="w-full rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-sm focus:border-white focus:outline-none transition-colors"
               />
             </div>
+            
+            {/* NEW: PIN CREATION INPUT */}
+            <div>
+              <input
+                type="text"
+                name="pin"
+                placeholder="Create a 4-digit PIN (e.g. 1234)"
+                maxLength={4}
+                minLength={4}
+                pattern="\d{4}"
+                required
+                title="Please enter exactly 4 digits"
+                className="w-full rounded-xl border border-neutral-700 bg-neutral-900 p-3 text-sm font-mono tracking-widest focus:border-white focus:outline-none transition-colors"
+              />
+            </div>
+
             <button
               type="submit"
               className="w-full rounded-xl bg-[#25D366] text-white px-4 py-3 text-sm font-semibold hover:bg-[#20bd5a] transition-colors"

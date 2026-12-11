@@ -12,10 +12,14 @@ const generatePin = customAlphabet('1234567890', 4);
 export async function createFuneral(formData: FormData) {
   const name = formData.get('name') as string;
   const targetStr = formData.get('target') as string;
+  const userPin = formData.get('pin') as string; // <-- Capturing the user's PIN
   
   if (!name || name.trim() === '') return;
 
   const target = targetStr ? Number(targetStr) : null;
+  
+  // Use the user's PIN if valid, otherwise generate a random one
+  const managePin = (userPin && userPin.length === 4) ? userPin : generatePin();
   
   // Create a URL-friendly slug
   const randomSuffix = Math.random().toString(36).substring(2, 6);
@@ -23,7 +27,6 @@ export async function createFuneral(formData: FormData) {
   const slug = `${baseSlug}-${randomSuffix}`;
   
   const accountRef = `MSIBA-${generateRef()}`;
-  const managePin = generatePin();
 
   // Insert the new funeral into the database
   const { rows } = await pool.query(
@@ -33,7 +36,7 @@ export async function createFuneral(formData: FormData) {
 
   const newSlug = rows[0].slug;
 
-  // AUTO-LOGIN: Set the authentication cookie
+  // AUTO-LOGIN: Set the authentication cookie so they bypass the login screen immediately
   const cookieStore = await cookies();
   cookieStore.set(`msiba_${newSlug}`, 'authenticated', {
     httpOnly: true,
@@ -42,9 +45,6 @@ export async function createFuneral(formData: FormData) {
     path: '/',
   });
 
-  // Refresh the homepage to show the new ledger in the list (if you had one)
   revalidatePath('/');
-  
-  // Redirect straight to the dashboard
   redirect(`/f/${newSlug}/manage`);
 }
