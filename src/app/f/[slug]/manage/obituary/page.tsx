@@ -1,6 +1,3 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import Link from 'next/link';

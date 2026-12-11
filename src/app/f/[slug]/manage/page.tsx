@@ -1,13 +1,10 @@
-export const dynamic = 'force-dynamic';
-export const instant = false;
-
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import pool from '@/lib/db';
-import { loginToFuneral } from './auth';
 import { ContributionForm, ExpenseForm, FulfillPledgeButton } from './Forms';
 import AppNav from './Nav';
+import LoginForm from './LoginForm';
 import PhoneForm from './PhoneForm';
 
 type Funeral = { id: string; deceased_name: string; slug: string; manage_pin: string | null; treasurer_phone: string | null; };
@@ -35,14 +32,12 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const cookieStore = await cookies();
   const isAuthenticated = cookieStore.has(`msiba_${slug}`);
-
+  
   const data = await getFuneralData(slug);
   if (!data) notFound();
   const { funeral, contributions, expenses } = data;
 
-  // Login Screen
   if (!isAuthenticated) {
-    const loginWithSlug = loginToFuneral.bind(null, slug);
     return (
       <main className="min-h-screen bg-slate-50 flex items-center justify-center px-5">
         <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl shadow-indigo-900/5">
@@ -51,15 +46,7 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
           </div>
           <h1 className="text-2xl font-bold text-slate-900 text-center mb-2">Committee Access</h1>
           <p className="text-sm text-slate-500 text-center mb-8">Enter the 4-digit PIN to manage this ledger.</p>
-          <form action={async (formData) => {
-            'use server';
-            const res = await loginWithSlug(formData);
-            if (res?.error) throw new Error(res.error);
-            redirect(`/f/${slug}/manage`);
-          }} className="space-y-5">
-            <input type="text" name="pin" placeholder="••••" maxLength={4} required className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-3xl tracking-[0.5em] font-mono text-slate-900 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-600/10 transition-all" />
-            <button type="submit" className="w-full rounded-2xl bg-indigo-600 text-white px-4 py-3.5 text-sm font-semibold shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-xl transition-all">Unlock Dashboard</button>
-          </form>
+          <LoginForm slug={slug} />
         </div>
       </main>
     );
@@ -75,7 +62,6 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
       <div className="mx-auto max-w-5xl">
         <AppNav slug={slug} />
 
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mt-6 mb-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-1">Committee Dashboard</p>
@@ -89,12 +75,10 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* --- VERDICT ROW (Hero Gradient Card) --- */}
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 p-8 md:p-10 shadow-2xl shadow-indigo-900/20 text-white">
-          {/* Decorative background glows */}
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl"></div>
           <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-purple-500/20 blur-3xl"></div>
-
+          
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-2">Current Balance</p>
@@ -102,7 +86,7 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
                 KES {balance.toLocaleString('en-KE')}
               </p>
             </div>
-
+            
             <div className="flex flex-wrap gap-3 pb-2">
               <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
@@ -123,7 +107,6 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* --- PIN DISPLAY & SMS SETTINGS --- */}
         <div className="mt-6 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/60 p-5 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
           <div className="flex items-center gap-4 w-full sm:w-auto">
             <div className="p-2 bg-amber-100 rounded-xl">
@@ -134,14 +117,13 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
               <p className="font-mono text-xl font-bold text-amber-900 tracking-widest">{funeral.manage_pin || '0000'}</p>
             </div>
           </div>
-
+          
           <div className="w-full sm:w-auto flex flex-col sm:items-end">
             <p className="text-xs font-bold text-amber-800 uppercase tracking-wider mb-2">Treasurer SMS Alerts</p>
             <PhoneForm slug={slug} currentPhone={funeral.treasurer_phone} />
           </div>
         </div>
 
-        {/* Forms Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
           <div className="rounded-[2rem] border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-200/40">
             <h2 className="text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
@@ -159,9 +141,7 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
           </div>
         </div>
 
-        {/* Lists Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-          {/* Contributions */}
           <div className="rounded-[2rem] border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Contributions</h2>
@@ -194,7 +174,6 @@ export default async function ManageFuneralPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
-          {/* Expenses */}
           <div className="rounded-[2rem] border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Expenses</h2>

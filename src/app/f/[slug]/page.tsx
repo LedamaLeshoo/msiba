@@ -1,7 +1,5 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import pool from '@/lib/db';
 import ShareButtons from './ShareButtons';
 import PublicPledgeForm from './PublicPledgeForm';
@@ -18,6 +16,7 @@ type FuneralRow = {
 };
 
 async function getFuneral(slug: string): Promise<FuneralRow | null> {
+  await connection(); 
   const { rows } = await pool.query<FuneralRow>(
     `select
        f.id, f.deceased_name, f.slug, f.account_ref, f.target_amount, f.status,
@@ -49,10 +48,9 @@ export default async function FuneralPage({
       : null;
 
   return (
-        <main className="min-h-screen bg-neutral-50 text-neutral-900 px-5 py-10 selection:bg-neutral-200">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-screen bg-neutral-50/50 text-neutral-900 px-5 py-12 md:py-20 selection:bg-emerald-100">
+      <div className="mx-auto max-w-2xl">
         
-        {/* Hero Section */}
         <div className="text-center md:text-left">
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400">
             In memory of
@@ -62,7 +60,6 @@ export default async function FuneralPage({
           </h1>
         </div>
 
-        {/* GoFundMe Style Progress Section */}
         <div className="mt-10 rounded-2xl border border-neutral-200 bg-white p-6 md:p-8 shadow-sm">
           <div className="flex items-baseline gap-2">
             <p className="text-3xl md:text-4xl font-mono font-bold tracking-tight text-neutral-900">
@@ -86,7 +83,6 @@ export default async function FuneralPage({
           </div>
         </div>
 
-        {/* Payment Terminal Card */}
         <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6 md:p-8 shadow-sm">
           <h2 className="text-lg font-semibold text-neutral-900">How to contribute</h2>
           <p className="mt-1 text-sm text-neutral-500">
@@ -104,35 +100,14 @@ export default async function FuneralPage({
             <div className="rounded-xl bg-neutral-50 border border-neutral-200 p-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400">Paybill Number</p>
               <p className="mt-1 text-2xl font-mono font-bold tracking-wider text-neutral-900">
-                247247 {/* Placeholder for your actual Paybill */}
+                247247
               </p>
             </div>
           </div>
         </div>
-        {/* Payment Terminal Card */}
-        <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6 md:p-8 shadow-sm">
-          <h2 className="text-lg font-semibold text-neutral-900">How to contribute</h2>
-          <p className="mt-1 text-sm text-neutral-500">
-            Use M-Pesa to send your contribution securely.
-          </p>
-          
-          <div className="mt-6 grid gap-4">
-            {/* ... Paybill and Account Reference inputs ... */}
-          </div>
-        </div>
 
-        {/* --- ADD THE PUBLIC PLEDGE FORM HERE --- */}
         <PublicPledgeForm slug={funeral.slug} />
 
-        {/* Share Section */}
-        <div className="mt-8">
-          <ShareButtons 
-            slug={funeral.slug} 
-            deceasedName={funeral.deceased_name} 
-            accountRef={funeral.account_ref} 
-          />
-        </div>
-        {/* Share Section */}
         <div className="mt-8">
           <ShareButtons 
             slug={funeral.slug} 

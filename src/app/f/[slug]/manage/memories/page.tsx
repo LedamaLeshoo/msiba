@@ -1,6 +1,3 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import pool from '@/lib/db';
@@ -29,40 +26,39 @@ export default async function MemoriesPage({ params }: { params: Promise<{ slug:
   if (!data) notFound();
 
   return (
-    <main className="min-h-screen bg-neutral-50 text-neutral-900 px-5 pt-8 pb-24 md:pb-8">
+    <main className="min-h-screen bg-[#F4F7FB] text-slate-900 px-4 py-6 md:px-8 pb-28 md:pb-8 font-sans">
       <div className="mx-auto max-w-4xl">
         <AppNav slug={slug} />
         
-        <div className="mb-8">
-          <h1 className="text-2xl font-serif font-bold">Memorial Wall</h1>
-          <p className="text-sm text-neutral-500">A private space to share photos and tributes for {data.funeral.deceased_name}.</p>
+        <div className="mt-6 mb-8">
+          <h1 className="text-3xl font-serif font-bold">Memorial Wall</h1>
+          <p className="text-sm text-slate-500 mt-1">A private space to share photos and tributes for {data.funeral.deceased_name}.</p>
         </div>
 
         <MemoryForm slug={slug} />
 
-        {/* Grid of Memories */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {data.memories.length === 0 ? (
-            <div className="col-span-full text-center py-12 bg-white rounded-2xl border border-neutral-200 border-dashed">
-              <p className="text-sm text-neutral-400">No memories shared yet. Be the first to post.</p>
+            <div className="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 border-dashed">
+              <p className="text-sm text-slate-400">No memories shared yet. Be the first to post.</p>
             </div>
           ) : (
             data.memories.map((memory) => (
-              <div key={memory.id} className="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-sm flex flex-col">
+              <div key={memory.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
                 {memory.image_url && (
                   <img 
                     src={memory.image_url} 
                     alt="Memory" 
-                    className="w-full h-64 object-cover border-b border-neutral-100"
+                    className="w-full h-64 object-cover border-b border-slate-100"
                   />
                 )}
                 <div className="p-5 flex-1 flex flex-col">
-                  <p className="text-sm text-neutral-800 whitespace-pre-wrap flex-1">
+                  <p className="text-sm text-slate-800 whitespace-pre-wrap flex-1">
                     "{memory.tribute_text}"
                   </p>
-                  <div className="mt-4 pt-4 border-t border-neutral-100 flex justify-between items-center">
-                    <p className="text-xs font-semibold text-neutral-900">— {memory.author_name}</p>
-                    <p className="text-[10px] text-neutral-400">
+                  <div className="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <p className="text-xs font-semibold text-slate-900">— {memory.author_name}</p>
+                    <p className="text-[10px] text-slate-400">
                       {new Date(memory.created_at).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' })}
                     </p>
                   </div>

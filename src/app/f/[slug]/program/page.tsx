@@ -1,11 +1,12 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import pool from '@/lib/db';
 import PrintProgramButton from './PrintProgramButton';
 
 async function getProgramData(slug: string) {
+  // This tells Next.js 16 to skip static generation and fetch at request time
+  await connection(); 
+
   const { rows } = await pool.query(
     'select deceased_name, biography, created_at from funerals where slug = $1',
     [slug]

@@ -1,12 +1,12 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import pool from '@/lib/db';
 import PrintReceiptButton from './PrintReceiptButton';
 
 async function getReceiptData(slug: string, id: string) {
+  await connection();
+
   const { rows } = await pool.query(
     `select 
        c.id, c.contributor_name, c.amount, c.source, c.created_at, c.is_pledge,
@@ -37,13 +37,11 @@ export default async function ReceiptPage({
     <main className="min-h-screen bg-neutral-100 py-10 px-5 print:bg-white print:py-0 print:px-0">
       <div className="mx-auto max-w-md bg-white p-8 shadow-sm print:shadow-none border border-neutral-200 print:border-none">
         
-        {/* Header */}
         <div className="text-center border-b border-neutral-200 pb-6">
           <h1 className="text-2xl font-serif font-bold text-black">Msiba</h1>
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500 mt-1">Official Receipt</p>
         </div>
 
-        {/* Details */}
         <div className="mt-6 space-y-4">
           <div>
             <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Received From</p>
@@ -87,7 +85,6 @@ export default async function ReceiptPage({
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="mt-8 pt-6 border-t border-neutral-200 text-center print:hidden">
           <PrintReceiptButton />
           <Link href={`/f/${slug}`} className="text-sm text-neutral-500 hover:underline">

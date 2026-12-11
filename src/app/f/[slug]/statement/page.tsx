@@ -1,12 +1,12 @@
-export const instant = false;
-export const dynamic = 'force-dynamic';
-
-import PrintButton from './PrintButton';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import pool from '@/lib/db';
+import PrintButton from './PrintButton';
 
 async function getStatementData(slug: string) {
+  await connection();
+
   const { rows: funeralRows } = await pool.query(
     'select id, deceased_name, slug, account_ref, target_amount, created_at from funerals where slug = $1',
     [slug]
@@ -14,13 +14,11 @@ async function getStatementData(slug: string) {
   if (!funeralRows[0]) return null;
   const funeral = funeralRows[0];
 
-  // 1. Get total contributions and count
   const { rows: contribStats } = await pool.query(
-    'select count(*)::text as count, coalesce(sum(amount), 0)::text as total from contributions where funeral_id = $1',
+    "select count(*)::text as count, coalesce(sum(amount), 0)::text as total from contributions where funeral_id = $1 and is_pledge = false",
     [funeral.id]
   );
 
-  // 2. Get expenses grouped by category
   const { rows: expenseStats } = await pool.query(
     'select category, count(*)::text as count, sum(amount)::text as total from expenses where funeral_id = $1 group by category order by sum(amount) desc',
     [funeral.id]
@@ -48,7 +46,6 @@ export default async function StatementPage({
     <main className="min-h-screen bg-neutral-100 py-10 px-5 print:bg-white print:py-0 print:px-0">
       <div className="mx-auto max-w-2xl bg-white p-8 sm:p-12 shadow-sm print:shadow-none print:max-w-none text-neutral-900">
         
-        {/* --- HEADER --- */}
         <div className="text-center border-b border-neutral-300 pb-8">
           <p className="text-sm font-medium uppercase tracking-widest text-neutral-500">Final Statement of Accounts</p>
           <h1 className="mt-2 text-3xl font-serif font-bold text-black">{funeral.deceased_name}</h1>
@@ -57,7 +54,6 @@ export default async function StatementPage({
           </p>
         </div>
 
-        {/* --- CONTRIBUTIONS SUMMARY --- */}
         <div className="mt-8">
           <h2 className="text-lg font-bold text-black border-b border-neutral-300 pb-2">Contributions Received</h2>
           <div className="mt-4 flex justify-between items-center">
@@ -66,7 +62,6 @@ export default async function StatementPage({
           </div>
         </div>
 
-        {/* --- EXPENDITURE BREAKDOWN --- */}
         <div className="mt-8">
           <h2 className="text-lg font-bold text-black border-b border-neutral-300 pb-2">Expenditure Breakdown</h2>
           {expenseStats.length === 0 ? (
@@ -89,7 +84,6 @@ export default async function StatementPage({
           </div>
         </div>
 
-        {/* --- FINAL BALANCE --- */}
         <div className="mt-8 rounded-lg bg-neutral-50 p-6 border border-neutral-300">
           <div className="flex justify-between items-center">
             <p className="text-lg font-bold text-black">Closing Balance</p>
@@ -102,14 +96,13 @@ export default async function StatementPage({
           </p>
         </div>
 
-        {/* --- ACTIONS (HIDDEN WHEN PRINTING) --- */}
-                {/* --- ACTIONS (HIDDEN WHEN PRINTING) --- */}
         <div className="mt-10 pt-6 border-t border-neutral-300 flex justify-between items-center print:hidden">
           <Link href={`/f/${slug}/manage`} className="text-sm font-medium underline text-neutral-600 hover:text-black">
             ← Back to Dashboard
           </Link>
           <PrintButton />
         </div>
+
       </div>
     </main>
   );
