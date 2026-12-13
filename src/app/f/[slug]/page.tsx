@@ -1,5 +1,6 @@
+export const instant = false;
+
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import pool from '@/lib/db';
 import ShareButtons from './ShareButtons';
 import PublicPledgeForm from './PublicPledgeForm';
@@ -16,7 +17,6 @@ type FuneralRow = {
 };
 
 async function getFuneral(slug: string): Promise<FuneralRow | null> {
-  await connection(); // Forces dynamic rendering without breaking cacheComponents
   const { rows } = await pool.query<FuneralRow>(
     `select
        f.id, f.deceased_name, f.slug, f.account_ref, f.target_amount, f.status,
@@ -50,6 +50,7 @@ export default async function FuneralPage({
   return (
     <main className="min-h-screen bg-neutral-50/50 text-neutral-900 px-5 py-12 md:py-20 selection:bg-emerald-100">
       <div className="mx-auto max-w-2xl">
+        
         <div className="text-center md:text-left">
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400">
             In memory of
