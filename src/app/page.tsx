@@ -94,7 +94,7 @@ export default function Home() {
               />
             </div>
             
-            {/* NEW: PIN CREATION INPUT */}
+            {/* MANUAL PIN CREATION */}
             <div>
               <input
                 type="text"
